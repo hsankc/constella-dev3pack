@@ -37,3 +37,9 @@ Codex her aşamadan sonra buraya kısa not ekler. En yeni not en altta.
 - Yüklenen baytlar yerel derlemeyle birebir doğrulandı. Config PDA: `G9P275mfCLWpEkyZ24WLLwkYchov33WiqsYFVNEzCrvM`, operatör: `92LK7egX6oDQxH3wXjQZdADwe52aW2GfNok2H6HoD9Vj`.
 - Yükleyicide preflight kapatıldı (genel RPC "blockhash not found" veriyordu). `npm run build` geçiyor.
 - Sırada: canlı akış testi (cüzdan, kayıt, ödeme), Pages yayını, Codex kotası 18:44'te yenilenince kalan testler.
+
+## 28 Kasım 17:10 · Uçtan uca devnet akışı geçti (Claude)
+- `npm run devnet:flow` gerçek işlemlerle tamamlandı: katkıcı kaydı, alıcı SOL ödemesi, lisanslı raporun açılması, erişim izni ve pay kaydı.
+- Örnek işlemler: [kayıt](https://explorer.solana.com/tx/4XXGvCPUWBphKAuzBENnaAeNaMpHJxAdT435HQwmukKEuFkRwtT7g72Nir2RbktkdZahdWtFbHgjfnQaRpVVKfSp?cluster=devnet), [ödeme](https://explorer.solana.com/tx/4pk96gpzCvcxRzcabgAtZECZp7Av6UB3XYpT5cq6NrssMc1n8ZXCikRCzUNtLhMsfoS7mR7z9FWLnjcc8B9Vhv86?cluster=devnet), [erişim ve pay](https://explorer.solana.com/tx/3mcmAUhJxePtLiiy2Nby94UdquNqCDw4WkZ7x3CetDdDR59zX3z6SRKKjY77yfW3GWaSJnJM8jES3jobBq44PVt6?cluster=devnet).
+- Genel devnet RPC sık 429 veriyor; sunucuya 429'da bekleyip tekrar deneyen bir katman eklendi (`server/services/rpc-retry.ts`).
+- Not: GitHub Pages'te API yok, orada sadece arayüz görünür. Tam akış için yerelde `npm run dev:all`.

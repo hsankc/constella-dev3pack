@@ -1,3 +1,4 @@
+import "./rpc-retry.ts";
 import {readFileSync} from "node:fs";
 import {address, createClient, createKeyPairSignerFromBytes, createSolanaRpc, getBase58Encoder, signature, type Instruction} from "@solana/kit";
 import {solanaRpc} from "@solana/kit-plugin-rpc";
