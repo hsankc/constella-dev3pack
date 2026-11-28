@@ -93,9 +93,9 @@ async function missingChunks(): Promise<number[]> {
 }
 
 async function send(indexes: number[]) {
-  let blockhash = (await retry(() => rpc.getLatestBlockhash().send(), 'blockhash')).value;
+  let blockhash = (await retry(() => rpc.getLatestBlockhash({ commitment: 'confirmed' }).send(), 'blockhash')).value;
   for (let n = 0; n < indexes.length; n++) {
-    if (n > 0 && n % 40 === 0) blockhash = (await retry(() => rpc.getLatestBlockhash().send(), 'blockhash')).value;
+    if (n > 0 && n % 20 === 0) blockhash = (await retry(() => rpc.getLatestBlockhash({ commitment: 'confirmed' }).send(), 'blockhash')).value;
     const i = indexes[n];
     const bytes = program.subarray(i * CHUNK, (i + 1) * CHUNK);
     const instruction = {
@@ -115,7 +115,7 @@ async function send(indexes: number[]) {
     // Each write is ~1 KB, well under the transaction size limit.
     const signed = await signTransactionMessageWithSigners(message as unknown as Parameters<typeof signTransactionMessageWithSigners>[0]);
     await retry(
-      () => rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: false }).send(),
+      () => rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: true, maxRetries: 3n }).send(),
       `chunk ${i}`,
     );
     if (n % 25 === 0) console.log(`sent ${n + 1}/${indexes.length}`);
@@ -143,7 +143,7 @@ async function ensureBuffer() {
     ],
     data: new Uint8Array([0, 0, 0, 0]), // InitializeBuffer
   };
-  const blockhash = (await retry(() => rpc.getLatestBlockhash().send(), 'blockhash')).value;
+  const blockhash = (await retry(() => rpc.getLatestBlockhash({ commitment: 'confirmed' }).send(), 'blockhash')).value;
   const message = pipe(
     createTransactionMessage({ version: 0 }),
     (m) => setTransactionMessageFeePayerSigner(payer, m),

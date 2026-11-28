@@ -31,3 +31,9 @@ Codex her aşamadan sonra buraya kısa not ekler. En yeni not en altta.
 ## P6 · Yayın ve belgeler
 - Pages taban yolu ve Actions iş akışı, İngilizce README, hesap/işlem mimarisi ve üç dakikadan kısa Türkçe demo metni eklendi.
 - Dağıtım beklediği için program adresi hedef olarak gösteriliyor; canlı işlem bağlantısı henüz yok.
+
+## 28 Kasım 16:40 · Devnet dağıtımı tamam (Claude)
+- Program devnet'te canlı: `2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M`. [Deploy işlemi](https://explorer.solana.com/tx/hQUApE2wYzm1dktfxEjhkinGAneD8kV3hLqVnHLHWG2sCnVUrBFRgyjsRbk4wMo4VvvU2wdPBVYfjiFW4eAy9dC?cluster=devnet), [Config oluşturma](https://explorer.solana.com/tx/2N1YCfpXPdRuUGgBCgHa2JkodmvuobG29AnP7zoVkWqKrj8DWowAbyDSea5LLDz8D52xPMMJ8KipBTfguEVfH4zN?cluster=devnet).
+- Yüklenen baytlar yerel derlemeyle birebir doğrulandı. Config PDA: `G9P275mfCLWpEkyZ24WLLwkYchov33WiqsYFVNEzCrvM`, operatör: `92LK7egX6oDQxH3wXjQZdADwe52aW2GfNok2H6HoD9Vj`.
+- Yükleyicide preflight kapatıldı (genel RPC "blockhash not found" veriyordu). `npm run build` geçiyor.
+- Sırada: canlı akış testi (cüzdan, kayıt, ödeme), Pages yayını, Codex kotası 18:44'te yenilenince kalan testler.

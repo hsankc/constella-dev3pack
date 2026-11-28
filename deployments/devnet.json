@@ -1,0 +1,8 @@
+{
+  "cluster": "devnet",
+  "programId": "2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M",
+  "deploySignature": "hQUApE2wYzm1dktfxEjhkinGAneD8kV3hLqVnHLHWG2sCnVUrBFRgyjsRbk4wMo4VvvU2wdPBVYfjiFW4eAy9dC",
+  "configPda": "G9P275mfCLWpEkyZ24WLLwkYchov33WiqsYFVNEzCrvM",
+  "operator": "92LK7egX6oDQxH3wXjQZdADwe52aW2GfNok2H6HoD9Vj",
+  "initSignature": "2N1YCfpXPdRuUGgBCgHa2JkodmvuobG29AnP7zoVkWqKrj8DWowAbyDSea5LLDz8D52xPMMJ8KipBTfguEVfH4zN"
+}
