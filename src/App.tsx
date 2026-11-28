@@ -1,3 +1,4 @@
+import {fetchLicensedReport, orderKey, type Insight} from "./apiClient";
 import { useEffect, useMemo, useState, type ComponentType, type FormEvent } from "react";
 import {
   Activity,
@@ -110,9 +111,6 @@ const contextualNav: Partial<Record<ViewKey, NavItem>> = {
 };
 
 let extensionImportBootstrap: { importId: string; request: Promise<AnalysisResult> } | null = null;
-const CONSTELLA_CONNECTOR_SETTINGS_URLS = [
-  "chrome-extension://fjfimkgcjhcjlfonfngjhdhfledbokho/settings.html",
-] as const;
 
 function getExtensionImportBootstrap() {
   if (extensionImportBootstrap) return extensionImportBootstrap;
@@ -233,6 +231,7 @@ export default function App() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [apiMode, setApiMode] = useState<"checking" | "online" | "fallback">("checking");
   const [dossierCache, setDossierCache] = useState<Record<string, DossierData>>({});
+  const [report,setReport] = useState<Insight|null>(null);
   const [paymentIntents, setPaymentIntents] = useState<Record<string, PaymentIntent>>({});
   const [payoutSummary, setPayoutSummary] = useState<PayoutSummary | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -251,6 +250,15 @@ export default function App() {
     () => capsules.find((capsule) => capsule.id === selectedCapsuleId) ?? capsules[0] ?? null,
     [capsules, selectedCapsuleId]
   );
+
+  useEffect(() => {
+    let active = true;
+    setReport(null);
+    if (wallet && selectedCapsule && activeView === "vault") {
+      fetchLicensedReport(selectedCapsule.id,wallet).then(value=>{if(active) setReport(value);}).catch(()=>{});
+    }
+    return () => {active=false;};
+  },[wallet,selectedCapsule?.id,selectedCapsule?.paymentVerifiedAt,activeView]);
 
   const stats = useMemo(() => {
     const listed = capsules.filter((capsule) => capsule.status === "listed" || capsule.status === "paid").length;
@@ -525,6 +533,9 @@ export default function App() {
           `${short(identity.address)} is active on ${identity.network}. Public key now represents the wallet identity.`
         )
       );
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Wallet unavailable");
+      setNotice(error instanceof Error ? error.message : "Wallet unavailable");
     } finally {
       setBusyAction(null);
     }
@@ -570,7 +581,7 @@ export default function App() {
         "The extension bridge did not respond; trying to open the settings page directly. If it does not open, reload the Constella extension from chrome://extensions and refresh this page."
       )
     );
-    window.open(CONSTELLA_CONNECTOR_SETTINGS_URLS[0], "_blank", "noopener,noreferrer");
+    setNotice(pick(language,"Chrome uzantılarından Constella ayarlarını açın.","Open Constella settings from the Chrome extensions menu."));
   }
 
   async function mintCapsule() {
@@ -589,6 +600,7 @@ export default function App() {
       setNotice(pick(language, "Kapsül oluşturmadan önce connector sinyali aktarın.", "Transfer connector signals before creating a capsule."));
       return;
     }
+    if (registry?.status !== "deployed") {setNotice(pick(language,"Devnet program dağıtımı bekleniyor.","Devnet program deployment pending.")); return;}
     setBusyAction("mint");
     try {
       const nextCapsule = await createCapsuleDraft({ analysis, wallet, sequence: capsules.length + 1 });
@@ -635,15 +647,18 @@ export default function App() {
         )
       );
 
-      const proof = await sendPayment(paymentIntent, wallet).then((submitted) => ({
-        paymentIntentId: paymentIntent.id,
-        txHash: submitted.hash,
-        settlementMode: "solana-devnet-payment" as const,
-      }));
+      const key = orderKey(capsuleId,wallet)+":"+paymentIntent.id;
+      let txHash = localStorage.getItem(key);
+      if (!txHash) {
+        txHash = (await sendPayment(paymentIntent,wallet)).hash;
+        localStorage.setItem(key,txHash);
+      }
+      const proof = {paymentIntentId:paymentIntent.id,txHash,settlementMode:"solana-devnet-payment" as const};
 
       const paymentState = await verifyX402Payment(capsule, wallet, proof);
       setCapsules((current) => current.map((item) => (item.id === capsuleId ? { ...item, ...paymentState } : item)));
       if (apiMode === "online") setCapsules(await fetchCapsules());
+      setReport(await fetchLicensedReport(capsuleId,wallet));
       const grant = await runAgentAction({
         actionType: "access_grant",
         agent: "Payment Agent",
@@ -746,7 +761,7 @@ export default function App() {
     upload: <UploadReview analysis={analysis} busyAction={busyAction} language={language} onMint={mintCapsule} onOpenConnector={() => void openConnectorExtension()} wallet={wallet} walletReady={walletReady} />,
     capsule: selectedCapsule ? <CapsuleDetail agentPolicy={agentPolicy} busyAction={busyAction} capsule={selectedCapsule} language={language} lastAgentResult={lastAgentResult} onAgentAction={(actionType) => void runSelectedAgentAction(actionType)} registry={registry} /> : <NoCapsuleState language={language} onUpload={() => void openConnectorExtension()} />,
     marketplace: <Marketplace busyAction={busyAction} capsules={buyerMarketCapsules} language={language} onOpenVault={(id) => { setSelectedCapsuleId(id); go("vault"); }} walletReady={walletReady} />,
-    vault: selectedCapsule ? <InsightVault busyAction={busyAction} capsule={selectedCapsule} language={language} onPay={() => payForReport(selectedCapsule.id)} paymentIntent={paymentIntents[selectedCapsule.id]} walletReady={walletReady} walletSource={walletState.identity?.source ?? null} /> : <NoCapsuleState language={language} onUpload={() => go("marketplace")} marketplace />,
+    vault: selectedCapsule ? <InsightVault report={report?.accessBuyer === wallet && report?.capsuleId === selectedCapsule.id ? report : null} busyAction={busyAction} capsule={selectedCapsule} language={language} onPay={() => payForReport(selectedCapsule.id)} paymentIntent={paymentIntents[selectedCapsule.id]} walletReady={walletReady} walletSource={walletState.identity?.source ?? null} /> : <NoCapsuleState language={language} onUpload={() => go("marketplace")} marketplace />,
     proofs: selectedCapsule ? <ProofCenter agentEvents={agentEvents} capsule={selectedCapsule} capabilities={privacyCapabilities} language={language} registry={registry} verification={privacyProof} /> : <NoCapsuleState language={language} onUpload={() => void openConnectorExtension()} />,
     dossier: selectedCapsule ? <Dossier busyAction={busyAction} capsule={selectedCapsule} dossier={dossierCache[selectedCapsule.id]} language={language} /> : <NoCapsuleState language={language} onUpload={() => void openConnectorExtension()} />,
     payouts: <Payouts busyAction={busyAction} capsules={capsules} language={language} onPrepare={preparePayout} prepared={payoutPrepared} summary={payoutSummary} />,
@@ -792,7 +807,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="workspaceMain">
+      <main className="workspaceMain">{offline}
         <header className="workspaceTopbar">
           <button className="iconButton mobileOnly" onClick={() => setSidebarOpen(true)} aria-label={pick(language, "Menüyü aç", "Open menu")}>
             <Menu size={20} />
@@ -1197,7 +1212,7 @@ function WorkspaceOverview({
         <div className="heroMetrics">
           <Metric label={role === "owner" ? pick(language, "Kapsül", "Capsules") : pick(language, "Rapor", "Reports")} value={stats.listed.toString()} />
           <Metric label={pick(language, "Gizlilik ort.", "Privacy avg.")} value={`${stats.avgPrivacy}%`} />
-          <Metric label={role === "owner" ? pick(language, "Bekleyen gelir", "Pending revenue") : pick(language, "Açık rapor", "Open reports")} value={role === "owner" ? `${stats.payoutPool.toFixed(1)} SOL` : stats.paid.toString()} />
+          <Metric label={role === "owner" ? pick(language, "Bekleyen gelir", "Pending revenue") : pick(language, "Açık rapor", "Open reports")} value={role === "owner" ? `${stats.payoutPool.toFixed(5)} SOL` : stats.paid.toString()} />
         </div>
       </div>
       <div className="overviewQuickGrid">
@@ -1351,7 +1366,7 @@ function OwnerDashboard({ capsules, language, onOpenConnector, onSelect, stats, 
         <Metric label={pick(language, "Cüzdan", "Wallet")} value={wallet ? short(wallet) : pick(language, "Bağlı değil", "Not connected")} />
         <Metric label={pick(language, "Toplam kapsül", "Capsules")} value={capsules.length.toString()} />
         <Metric label={pick(language, "Gizlilik ort.", "Privacy avg.")} value={`${stats.avgPrivacy}%`} />
-        <Metric label={pick(language, "Bekleyen gelir", "Pending revenue")} value={`${stats.payoutPool.toFixed(1)} SOL`} />
+        <Metric label={pick(language, "Bekleyen gelir", "Pending revenue")} value={`${stats.payoutPool.toFixed(5)} SOL`} />
       </div>
       <div className="capsuleList">
         {!capsules.length && (
@@ -1379,10 +1394,10 @@ function OwnerDashboard({ capsules, language, onOpenConnector, onSelect, stats, 
 
 function UploadReview({ analysis, busyAction, language, onMint, onOpenConnector, wallet, walletReady }: { analysis: AnalysisResult | null; busyAction: string | null; language: Language; onMint: () => void; onOpenConnector: () => void; wallet: string | null; walletReady: boolean }) {
   const allowedSites = [
-    "127.0.0.1:4173/demo-shop",
-    "localhost:4173/demo-shop",
-    "127.0.0.1:5173/demo-shop",
-    "localhost:5173/demo-shop",
+    "127.0.0.1:4183/demo-shop",
+    "localhost:4183/demo-shop",
+    "127.0.0.1:5183/demo-shop",
+    "localhost:5183/demo-shop",
   ];
   const collectedFields = ["capturedAt", "sourceDomain", "category", "action", "productLabel", "priceBand"];
   const blockedFields =
@@ -1593,6 +1608,7 @@ function Marketplace({ busyAction, capsules, language, onOpenVault, walletReady 
 }
 
 function InsightVault({
+  report,
   busyAction,
   capsule,
   language,
@@ -1601,6 +1617,7 @@ function InsightVault({
   walletReady,
   walletSource,
 }: {
+  report: Insight | null;
   busyAction: string | null;
   capsule: Capsule;
   language: Language;
@@ -1609,7 +1626,7 @@ function InsightVault({
   walletReady: boolean;
   walletSource: "wallet" | "demo" | null;
 }) {
-  if (!capsule.buyerAccess) {
+  if (!report) {
     return (
       <section className="screen">
         <div className="vaultLocked">
@@ -1658,8 +1675,8 @@ function InsightVault({
       <SectionHeader eyebrow={pick(language, "Rapor erişimi açık", "Report access unlocked")} title={capsule.title}><span className="status paid">{pick(language, "ödendi", "paid")}</span></SectionHeader>
       <div className="grid two">
         <Panel title={pick(language, "Satın alınan rapor", "Purchased report")}>
-          <p className="reportText">{pick(language, "Kapsül kalite ve gizlilik kontrollerinden geçti. Alıcı yalnızca toplu raporu görür.", "The capsule passed quality and privacy checks. The buyer sees only the aggregate report.")}</p>
-          <div className="barChart" aria-label={pick(language, "Rapor skorları", "Report scores")}><span style={{ height: "72%" }} /><span style={{ height: "88%" }} /><span style={{ height: "61%" }} /><span style={{ height: "94%" }} /><span style={{ height: "77%" }} /></div>
+          <p className="reportText">{pick(language, "Kalite / Gizlilik / Özgünlük", "Quality / Privacy / Authenticity")}: {[report.qualityScore,report.privacyScore,report.authenticityScore].join(" / ")}</p>
+          <div className="barChart" aria-label={pick(language, "Rapor skorları", "Report scores")}>{[report.qualityScore,report.privacyScore,report.authenticityScore].map((score,i)=><span key={i} style={{height:score+"%"}} />)}</div>
         </Panel>
         <Panel title={pick(language, "Ödeme makbuzu", "Payment receipt")}>
           <div className={capsule.paymentSettlementMode === "solana-devnet-payment" ? "paymentModeNotice real" : "paymentModeNotice demo"}>
@@ -1674,8 +1691,8 @@ function InsightVault({
                 : pick(language, "Bu rapor test kanıtıyla açıldı. Phantom popup'ı veya gerçek SOL transferi yoktur.", "This report unlocked with a test proof. There is no Phantom popup or real SOL transfer.")}
             </span>
           </div>
-          <KeyValue label="Access tx" value={capsule.accessTxHash ?? "pending"} />
-          <KeyValue label={pick(language, "Alıcı kimliği", "Buyer identity")} value={capsule.accessBuyer ?? "pending"} />
+          <a className="registryLink" target="_blank" rel="noreferrer" href={"https://explorer.solana.com/tx/"+report.accessTxHash+"?cluster=devnet"}>{pick(language,"Ödemeyi görüntüle","View payment")}</a>
+          <KeyValue label={pick(language, "Alıcı kimliği", "Buyer identity")} value={report.accessBuyer} />
           <KeyValue label={pick(language, "Settlement", "Settlement")} value={capsule.paymentSettlementMode ?? "pending"} />
           <KeyValue label={pick(language, "Odeme tutari", "Payment amount")} value={capsule.paymentAmount ? `${capsule.paymentAmount} ${capsule.paymentAsset ?? "SOL"}` : `${capsule.price} SOL`} />
           <KeyValue label="Receiver" value={capsule.paymentReceiver ?? "pending"} />
@@ -1803,7 +1820,7 @@ function Dossier({ busyAction, capsule, dossier, language }: { busyAction: strin
           <KeyValue label={pick(language, "Model durumu", "Model status")} value={data.modelCard?.trainingStatus ?? "phase-13-stretch"} />
           <KeyValue label={pick(language, "Model versiyonu", "Model version")} value={data.modelCard?.modelVersion ?? "loading"} />
           <KeyValue label={pick(language, "Gerçeklik skoru", "Authenticity score")} value={data.modelCard?.capsuleModelReview ? `${data.modelCard.capsuleModelReview.authenticityScore}% / ${data.modelCard.capsuleModelReview.predictedLabel}` : pick(language, "Model değerlendirmesi bekleniyor", "Model review is pending")} />
-          <KeyValue label={pick(language, "Payout", "Payout")} value={data.payout ? `${data.payout.payoutPool.toFixed(1)} SOL / ${data.payout.eventId}` : "85% contributor pool"} />
+          <KeyValue label={pick(language, "Payout", "Payout")} value={data.payout ? `${data.payout.payoutPool.toFixed(5)} SOL / ${data.payout.eventId}` : "85% contributor pool"} />
         </Panel>
       </div>
     </section>
@@ -1847,7 +1864,7 @@ function Payouts({ busyAction, capsules, language, onPrepare, prepared, summary 
         <button className="primary" onClick={onPrepare} disabled={busyAction === "payout"}>{busyAction === "payout" ? pick(language, "Hazırlanıyor", "Preparing") : pick(language, "Ödeme grubunu hazırlayın", "Prepare payout batch")}</button>
       </SectionHeader>
       <div className="metricRow">
-        <Metric label={pick(language, "Toplam havuz", "Total pool")} value={`${total.toFixed(1)} SOL`} />
+        <Metric label={pick(language, "Toplam havuz", "Total pool")} value={`${total.toFixed(5)} SOL`} />
         <Metric label={pick(language, "Toplu kapsül", "Collective capsules")} value={`${summary?.collectiveCount ?? capsules.length}`} />
         <Metric label={pick(language, "Katılımcı", "Contributors")} value={`${summary?.contributorCount ?? capsules.reduce((sum, capsule) => sum + capsule.contributors, 0)}`} />
         <Metric label={pick(language, "Grup durumu", "Batch")} value={summary?.batchStatus ?? (prepared ? pick(language, "hazır", "prepared") : pick(language, "bekliyor", "waiting"))} />
@@ -1865,8 +1882,8 @@ function Payouts({ busyAction, capsules, language, onPrepare, prepared, summary 
         <Panel title={pick(language, "Toplu ödeme durumu", "Collective payout state")}>
           <div className="payoutBatchCard">
             <span>{summary?.batchId ?? "batch pending"}</span>
-            <strong>{`${total.toFixed(2)} SOL`}</strong>
-            <small>{summary?.settlementNetwork ?? "devnet"} / {summary?.asset ?? "SOL"} / cap {summary?.dailyCapSol ?? 500} SOL</small>
+            <strong>{`${total.toFixed(5)} SOL`}</strong>
+            <small>{summary?.settlementNetwork ?? "devnet"} / {summary?.asset ?? "SOL"} / cap {summary?.dailyCapSol ?? 0.5} SOL</small>
           </div>
           <div className="payoutSafeguards">
             {(summary?.safeguards ?? [pick(language, "Ödeme grubu hazırlık durumundadır; gerçek transfer için yetkilendirme gerekir.", "Payout batch is prepared state; production transfer requires authorization.")]).map((item) => <span key={item}><Check size={13} />{item}</span>)}
@@ -1889,7 +1906,7 @@ function Payouts({ busyAction, capsules, language, onPrepare, prepared, summary 
             contributorShares: [],
           }))).map((collective) => (
             <article className="collectiveCard" key={collective.collectiveId}>
-              <div><span className={`status ${collective.status === "payable" ? "paid" : "reviewed"}`}>{collective.status}</span><strong>{collective.payoutPool.toFixed(2)} SOL</strong></div>
+              <div><span className={`status ${collective.status === "payable" ? "paid" : "reviewed"}`}>{collective.status}</span><strong>{collective.payoutPool.toFixed(5)} SOL</strong></div>
               <h3>{collective.title}</h3>
               <p>{collective.capsuleId} / {collective.contributorCount} {pick(language, "katılımcı", "contributors")}</p>
               <div className="miniMetrics">
@@ -1909,7 +1926,7 @@ function Payouts({ busyAction, capsules, language, onPrepare, prepared, summary 
               <span><strong>{share.label}</strong><small>{share.capsuleId} / {share.contributorCount} {pick(language, "katılımcı", "contributors")}</small></span>
               <span>{share.contributionScore.toFixed(2)} score</span>
               <span>{share.payoutPercent.toFixed(2)}%</span>
-              <strong>{share.payoutAmountSol.toFixed(2)} SOL</strong>
+              <strong>{share.payoutAmountSol.toFixed(5)} SOL</strong>
             </article>
           ))}
           {!topContributors.length && <p className="panelCopy">{pick(language, "Ödeme özeti hazırlandığında katılımcı satırları burada görünür.", "Contributor cohort rows appear here after the payout summary loads.")}</p>}

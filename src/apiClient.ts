@@ -15,7 +15,7 @@ import type {
   AnchorRegistryDeployment,
 } from "./types";
 
-const API_BASE = import.meta.env.VITE_CONSTELLA_API_BASE ?? (["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8787" : import.meta.env.BASE_URL.replace(/\/$/, ""));
+const API_BASE = import.meta.env.VITE_CONSTELLA_API_BASE ?? (["localhost", "127.0.0.1"].includes(location.hostname) ? "http://127.0.0.1:8797" : import.meta.env.BASE_URL.replace(/\/$/, ""));
 const CLIENT_HEADER = { "X-Constella-Client": "web-app" };
 
 async function postJson<T>(path: string, body: unknown): Promise<T | null> {
@@ -123,7 +123,17 @@ export async function createCapsuleDraft({
 }): Promise<Capsule> {
   const apiResult = await postJson<{ capsule: Capsule }>("/api/capsules", { analysis, wallet, sequence });
   if (!apiResult?.capsule) throw new Error("Capsule API is unavailable. The capsule was not created.");
-  return apiResult.capsule;
+  const draft = apiResult.capsule;
+  const {walletClient} = await import("./solana");
+  const {terms} = await import("../client/registry");
+  const {getRegisterCapsuleInstructionAsync} = await import("../client/gen/src/generated");
+  const owner = walletClient.identity;
+  if (owner.address !== wallet) throw new Error("Wallet changed before registration.");
+  const ix = await getRegisterCapsuleInstructionAsync({...await terms(draft),owner});
+  const sent = await walletClient.sendTransaction([ix]);
+  const confirmed = await postJson<{capsule:Capsule}>("/api/capsules/confirm",{id:draft.id,signature:sent.context.signature});
+  if (!confirmed) throw new Error("Registration awaiting confirmation: "+sent.context.signature);
+  return confirmed.capsule;
 }
 
 export async function verifyX402Payment(
@@ -178,10 +188,22 @@ export async function createX402PaymentIntent(capsule: Capsule, buyer: string): 
   const apiResult = await postJson<{ paymentIntent: PaymentIntent }>("/api/payments/x402/intent", {
     capsuleId: capsule.id,
     buyer,
+    resumeId:localStorage.getItem(orderKey(capsule.id,buyer)),
   });
+  if (apiResult?.paymentIntent) localStorage.setItem(orderKey(capsule.id,buyer),apiResult.paymentIntent.id);
   return apiResult?.paymentIntent ?? null;
 }
 
+export function orderKey(id:string,buyer:string) { return "constella:order:"+id+":"+buyer; }
+export type Insight = {capsuleId:string;qualityScore:number;privacyScore:number;authenticityScore:number;accessBuyer:string;accessTxHash:string};
+export async function fetchLicensedReport(id:string,buyer:string):Promise<Insight|null> {
+  const token = localStorage.getItem(orderKey(id,buyer));
+  if (!token) return null;
+  const res = await fetch(API_BASE+"/api/insights/"+encodeURIComponent(id)+"/report",{headers:{Authorization:"Bearer "+token}});
+  if (!res.ok) return null;
+  const {report} = await res.json();
+  return report.accessBuyer===buyer ? report : null;
+}
 export async function preparePayoutBatch(): Promise<{ prepared: true; eventId: string }> {
   const apiResult = await getJson<{ eventId: string }>("/api/payouts");
   if (!apiResult?.eventId) throw new Error("Payout API is unavailable.");

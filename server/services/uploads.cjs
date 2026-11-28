@@ -15,7 +15,7 @@ function analyzeUpload(body, options = {}) {
     ...uploaded,
     qualityScore: Math.round(qualityScore * 0.7 + modelReview.authenticityScore * 0.3),
     privacyScore,
-    suggestedPrice: Math.max(10, Math.round(18 + Math.log10(uploaded.rowCount + 10) * 8 + qualityScore * 0.12)),
+    suggestedPrice: Math.max(10, Math.round(18 + Math.log10(uploaded.rowCount + 10) * 8 + qualityScore * 0.12)) / 1000,
     consentFlags: ["ALLOW_AGGREGATE_INSIGHT", "ALLOW_RESEARCH_USE", "DENY_RAW_DATA_ACCESS"],
     profileSource: options.profileSource || "uploaded-csv",
   };

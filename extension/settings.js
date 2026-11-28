@@ -42,7 +42,7 @@ function render(state) {
   captureToggle.checked = state.captureEnabled;
   captureStatus.textContent = state.captureEnabled ? "On" : "Off";
   eventCount.textContent = String(state.eventCount);
-  apiTarget.textContent = state.apiOrigin?.replace(/^https?:\/\//, "") || "127.0.0.1:8787";
+  apiTarget.textContent = state.apiOrigin?.replace(/^https?:\/\//, "") || "127.0.0.1:8797";
   queueLimit.textContent = `limit ${state.maxLocalEvents || 500}`;
 
   renderList(

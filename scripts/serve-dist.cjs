@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..", "dist");
-const port = Number(process.env.PORT || 4173);
+const port = Number(process.env.PORT || 4183);
 const host = process.env.HOST || "0.0.0.0";
 
 const contentTypes = {

@@ -11,7 +11,7 @@ const CONTRIBUTOR_COHORTS = [
 ];
 
 function roundSol(value) {
-  return Number(value.toFixed(2));
+  return Number(value.toFixed(9));
 }
 
 function saleAmountFor(capsule) {
@@ -97,7 +97,7 @@ function buildCollectiveCapsule(capsule) {
       contractEvent: "PayoutRecorded",
       registryContractId: anchor.registry.contractId,
       network: solana.network,
-      txHash: capsule.accessTxHash || anchor.registry.sampleAccessTxHash,
+      txHash: capsule.grantSignature || null,
       source: capsule.buyerAccess ? "paid-access" : "forecast-from-listing-price",
     },
     safeguards: [

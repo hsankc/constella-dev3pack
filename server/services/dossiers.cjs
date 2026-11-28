@@ -64,7 +64,7 @@ function getDossier(capsuleId) {
     txHash: capsule.txHash,
     threatModel: capsule.privacy.threatModel.join(" "),
     privacy: capsule.privacy,
-    privacyTechnique: "Protocol 25 Poseidon BN254 commitment anchor with selective disclosure",
+    privacyTechnique: "Poseidon BN254 commitment anchor with selective disclosure",
     selectiveDisclosure: capsule.privacy.selectiveDisclosure,
     paymentReceipt,
     subject: {

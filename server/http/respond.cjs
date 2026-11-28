@@ -2,7 +2,7 @@ function writeJson(res, status, body) {
   res.writeHead(status, {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Constella-Client",
+    "Access-Control-Allow-Headers": "Content-Type, X-Constella-Client, Authorization",
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
   });

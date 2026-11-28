@@ -1,5 +1,5 @@
 const host = process.env.CONSTELLA_API_HOST || process.env.HOST || "127.0.0.1";
-const port = Number(process.env.CONSTELLA_API_PORT || process.env.PORT || 8787);
+const port = Number(process.env.CONSTELLA_API_PORT || process.env.PORT || 8797);
 
 const service = {
   name: "constella-api",
@@ -9,7 +9,7 @@ const service = {
 
 const solana = { network: "devnet", rpcUrl: process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com", vaultReceiver: process.env.TREASURY_ADDRESS || "", paymentAsset: { code: "SOL", type: "native", scale: 9 } };
 const fs = require("node:fs");
-const deployment = new URL("../../deployments/devnet.json", require("node:url").pathToFileURL(__filename));
+const deployment = new URL("../deployments/devnet.json", require("node:url").pathToFileURL(__filename));
 const deployed = fs.existsSync(deployment) ? JSON.parse(fs.readFileSync(deployment)) : null;
 const contractId = "2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M";
 const anchor = { registry: { contractId, network: "devnet", status: deployed ? "deployed" : "pending", deployTxHash: deployed?.deploySignature, explorerUrl: "https://explorer.solana.com/address/"+contractId+"?cluster=devnet", events: ["CapsuleListed","CapsuleRevoked","AccessGranted","PayoutRecorded"] } };
@@ -30,8 +30,8 @@ const agentPolicy = {
   rawDataAccess: false,
   allowedActions: allowedAgentActions,
   pricing: {
-    minSol: 10,
-    maxSol: 120,
+    minSol: 0.010,
+    maxSol: 0.120,
     maxAutomaticDeltaPercent: 35,
   },
   privacy: {
@@ -45,7 +45,7 @@ const agentPolicy = {
     rawDataAfterPayment: "not_disclosed",
   },
   payout: {
-    dailyCapSol: 500,
+    dailyCapSol: 0.5,
     contributorPoolPercent: 85,
     protocolFeePercent: 10,
     agentVerificationFeePercent: 5,

@@ -2,7 +2,7 @@ const { agentPolicy, privacy, service, anchor, solana } = require("../config.cjs
 const { readJsonBody } = require("../http/body.cjs");
 const { badRequest, forbidden, notFound, writeJson } = require("../http/respond.cjs");
 const { executeAgentAction, getAgentPolicies } = require("../services/agents.cjs");
-const { createCapsule, listCapsules, listMarketplaceCapsules } = require("../services/capsules.cjs");
+const { confirmCapsule, createCapsule, listCapsules, listMarketplaceCapsules } = require("../services/capsules.cjs");
 const { getDossier } = require("../services/dossiers.cjs");
 const { getInsightReport } = require("../services/insights.cjs");
 const { getAuthenticityModelStatus } = require("../services/models.cjs");
@@ -159,6 +159,12 @@ async function handleApiRequest(req, res, url) {
     return true;
   }
 
+  if (method === "POST" && url.pathname === "/api/capsules/confirm") {
+    const {id,signature} = await readJsonBody(req);
+    writeJson(res,200,{capsule:await confirmCapsule(id,signature)});
+    return true;
+  }
+
   if (method === "GET" && url.pathname === "/api/capsules") {
     writeJson(res, 200, { capsules: listCapsules() });
     return true;
@@ -171,7 +177,7 @@ async function handleApiRequest(req, res, url) {
 
   const insightMatch = url.pathname.match(/^\/api\/insights\/([^/]+)\/report$/);
   if (method === "GET" && insightMatch) {
-    const result = getInsightReport(decodeURIComponent(insightMatch[1]));
+    const result = getInsightReport(decodeURIComponent(insightMatch[1]),req.headers.authorization);
     if (result.kind === "missing") {
       notFound(res);
       return true;

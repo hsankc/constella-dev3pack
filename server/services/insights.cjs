@@ -17,11 +17,12 @@ function getLockedPaymentIntent(capsule) {
   };
 }
 
-function getInsightReport(capsuleId) {
+function getInsightReport(capsuleId,authorization) {
   const capsule = findCapsule(capsuleId);
   if (!capsule) return { kind: "missing" };
 
-  if (!capsule.buyerAccess) {
+  const receipt = require("./payments.cjs").licensedReceipt(capsuleId,authorization);
+  if (!receipt) {
     return {
       kind: "locked",
       payment: getLockedPaymentIntent(capsule),
@@ -32,13 +33,14 @@ function getInsightReport(capsuleId) {
     kind: "ready",
     report: {
       capsuleId: capsule.id,
-      summary:
-        "The licensed cohort shows strong weekly retention, high category consistency, and lower privacy risk after PII masking.",
+      qualityScore: capsule.qualityScore,
+      privacyScore: capsule.privacyScore,
+      authenticityScore: capsule.modelReview?.authenticityScore,
       rawData: "not_disclosed",
       modelCard: "Aggregate insight only. No row-level export.",
       licenseHash: capsule.licenseHash,
-      accessTxHash: capsule.accessTxHash || "pending",
-      accessBuyer: capsule.accessBuyer || "pending",
+      accessTxHash: receipt.accessTxHash || "pending",
+      accessBuyer: receipt.accessBuyer || "pending",
     },
   };
 }

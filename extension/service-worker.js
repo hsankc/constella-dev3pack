@@ -1,11 +1,11 @@
-const DEFAULT_APP_ORIGIN = "http://127.0.0.1:4173";
-const API_ORIGIN = "http://127.0.0.1:8787";
+const DEFAULT_APP_ORIGIN = "http://127.0.0.1:5183";
+const API_ORIGIN = "http://127.0.0.1:8797";
 const MAX_LOCAL_EVENTS = 500;
 const allowedSiteDefinitions = [
-  { label: "Local preview", origin: "http://127.0.0.1:4173", pattern: "/demo-shop/*" },
-  { label: "Localhost preview", origin: "http://localhost:4173", pattern: "/demo-shop/*" },
-  { label: "Vite dev", origin: "http://127.0.0.1:5173", pattern: "/demo-shop/*" },
-  { label: "Localhost dev", origin: "http://localhost:5173", pattern: "/demo-shop/*" },
+  { label: "Local preview", origin: "http://127.0.0.1:4183", pattern: "/demo-shop/*" },
+  { label: "Localhost preview", origin: "http://localhost:4183", pattern: "/demo-shop/*" },
+  { label: "Vite dev", origin: "http://127.0.0.1:5183", pattern: "/demo-shop/*" },
+  { label: "Localhost dev", origin: "http://localhost:5183", pattern: "/demo-shop/*" },
 ];
 const allowedShopOrigins = new Set(allowedSiteDefinitions.map((site) => site.origin));
 const dataFields = ["capturedAt", "sourceDomain", "category", "action", "productLabel", "priceBand"];

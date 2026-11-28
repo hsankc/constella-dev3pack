@@ -78,7 +78,7 @@ function main() {
   assert(rejectedWrongArity, "commitment adapter must reject input arrays outside the five-field policy");
 
   const capabilities = getPrivacyCapabilities();
-  assert(capabilities.protocolVersion === 25, "capability matrix should report Protocol 25");
+  assert(capabilities.commitmentScheme === "poseidon-bn254-circom-t6", "commitment scheme must match the circuit");
   assert(capabilities.rawDataOnChain === false, "capability matrix should reject raw data on-chain");
   assert(capabilities.fullZkVerifier === "stretch", "full ZK verifier must remain an explicit stretch goal");
 

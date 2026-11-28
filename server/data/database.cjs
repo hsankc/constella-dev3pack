@@ -1,0 +1,10 @@
+const {DatabaseSync} = require("node:sqlite");
+const fs = require("node:fs");
+const path = require("node:path");
+const dir = path.resolve(__dirname, "../../.local");
+fs.mkdirSync(dir, {recursive:true});
+const db = new DatabaseSync(path.join(dir,"registry.sqlite"));
+db.exec(`PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS capsules(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, memo TEXT UNIQUE NOT NULL, capsule TEXT NOT NULL, buyer TEXT NOT NULL, intent TEXT NOT NULL, signature TEXT UNIQUE, receipt TEXT, UNIQUE(capsule,buyer));`);
+module.exports = db;

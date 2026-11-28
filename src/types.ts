@@ -30,7 +30,7 @@ export interface PrivacyCapabilities {
   rawDataOnChain: boolean;
 }
 
-export type PaymentSettlementMode = "solana-devnet-payment" | "demo-labeled" | "private-pool-demo-labeled";
+export type PaymentSettlementMode = "solana-devnet-payment" | "demo-labeled";
 
 
 export interface PrivacyState {
@@ -70,10 +70,9 @@ export interface PaymentIntent {
   asset: "SOL";
   assetType: "native";
   network: string;
-  networkPassphrase: string;
   receiver: string;
   memo: string;
-  settlement: "native-sol-classic-payment";
+  settlement: "system-transfer";
   x402Resource: string;
   verifyEndpoint: string;
   issuedAt: string;
@@ -99,7 +98,6 @@ export interface PaymentReceipt {
   verifiedAt?: string;
   accessTxHash?: string;
   buyer?: string;
-  privacy?: Capsule["paymentPrivacy"] | null;
   rawDataAfterPayment?: "not_disclosed";
 }
 
@@ -248,15 +246,6 @@ export interface Capsule {
   paymentMemo?: string;
   paymentNetwork?: string;
   paymentSettlementMode?: PaymentSettlementMode;
-  paymentPrivacy?: {
-    mode: "experimental-private-pool";
-    provider: string;
-    audited: false;
-    proofStatus: "labeled-demo-receipt";
-    poolContractId: string;
-    publicBoundary: string[];
-    privateBoundary: string[];
-  };
   paymentVerifiedAt?: string;
   createdAt: string;
   buyerAccess: boolean;
@@ -408,7 +397,6 @@ export interface DossierData {
     paymentReceiver: string;
     paymentMemo: string | null;
     paymentAsset: "SOL";
-    paymentPrivacy?: Capsule["paymentPrivacy"] | null;
   };
   agentAudit?: {
     policyVersion: string;

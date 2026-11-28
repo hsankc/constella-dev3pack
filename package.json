@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "api": "tsx --env-file-if-exists=.env server/index.cjs",
+    "api": "node --experimental-transform-types --env-file-if-exists=.env server/index.cjs",
     "contract:build": "anchor build",
     "contract:test": "cargo test",
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc -b && vite build",
+    "dev": "vite --host 127.0.0.1 --configLoader native",
+    "build": "tsc -b && vite build --configLoader native",
     "preview": "vite preview",
     "serve": "node scripts/serve-dist.cjs",
     "smoke:api": "node scripts/smoke-api.cjs",
@@ -17,8 +17,11 @@
     "train:model": "node scripts/train-authenticity-model.cjs",
     "test:model": "node scripts/test-authenticity-model.cjs",
     "validate:model": "node scripts/validate-authenticity-model.cjs",
-    "dev:all": "node scripts/dev-all.mjs",
-    "codegen": "node client/codama.mjs"
+    "dev:all": "node --experimental-transform-types --env-file-if-exists=.env scripts/dev-all.mjs",
+    "codegen": "node client/codama.mjs",
+    "devnet:deploy": "node --experimental-transform-types --env-file-if-exists=.env scripts/deploy-devnet.mjs",
+    "devnet:flow": "node --experimental-transform-types --env-file-if-exists=.env scripts/devnet-flow.mjs",
+    "operator:anchor": "node --experimental-transform-types --env-file-if-exists=.env scripts/operator-anchor.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.1.1",
@@ -34,8 +37,7 @@
     "@solana/react": "^8.6.0",
     "@solana/kit-plugin-wallet": "^0.23.0",
     "@solana/kit-plugin-rpc": "^0.23.0",
-    "@solana-program/system": "^0.16.0",
-    "tsx": "^4.20.0"
+    "@solana-program/system": "^0.16.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.7",
@@ -45,5 +47,8 @@
     "@codama/nodes-from-anchor": "^1.5.6",
     "@codama/renderers-js": "^2.9.1",
     "codama": "^1.11.0"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

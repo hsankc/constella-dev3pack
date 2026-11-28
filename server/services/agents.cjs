@@ -157,7 +157,7 @@ function computeRecommendedPrice(capsule) {
   const privacyLift = clamp((capsule.privacyScore - 90) * 0.7, -6, 10);
   const scaleLift = clamp(Math.log10(Math.max(1, capsule.contributors)) * 2, 0, 6);
   return clamp(
-    Math.round(capsule.price + qualityLift + privacyLift + scaleLift),
+    Math.round(capsule.price * 1000 + qualityLift + privacyLift + scaleLift) / 1000,
     agentPolicy.pricing.minSol,
     agentPolicy.pricing.maxSol
   );
@@ -166,8 +166,8 @@ function computeRecommendedPrice(capsule) {
 function runPriceRecommendation({ actionType, agent, body, capsule }) {
   if (capsule.txHash && body.apply) body = { ...body, apply: false };
   const recommended = computeRecommendedPrice(capsule);
-  const low = clamp(Math.floor(recommended * 0.88), agentPolicy.pricing.minSol, agentPolicy.pricing.maxSol);
-  const high = clamp(Math.ceil(recommended * 1.12), agentPolicy.pricing.minSol, agentPolicy.pricing.maxSol);
+  const low = clamp(Math.floor(recommended * 880) / 1000, agentPolicy.pricing.minSol, agentPolicy.pricing.maxSol);
+  const high = clamp(Math.ceil(recommended * 1120) / 1000, agentPolicy.pricing.minSol, agentPolicy.pricing.maxSol);
   const deltaPercent = capsule.price > 0 ? Math.abs(((recommended - capsule.price) / capsule.price) * 100) : 100;
 
   if (body.apply === true && deltaPercent > agentPolicy.pricing.maxAutomaticDeltaPercent) {
@@ -244,7 +244,7 @@ function runListingPrepare({ actionType, agent, capsule }) {
   }
 
   const patch = {
-    status: capsule.status === "paid" ? "paid" : "listed",
+    status: capsule.status === "paid" ? "paid" : capsule.txHash ? "listed" : "draft",
     agentListingPreparedAt: new Date().toISOString(),
     agentListingPolicy: "privacy-score + quality-score + no-raw-data",
     agentLastAction: actionType,
