@@ -1,0 +1,99 @@
+{
+  "modelVersion": "constella-rf-authenticity-v1",
+  "trainingStatus": "trained",
+  "trainedAt": "2026-06-01T10:45:12.148Z",
+  "artifactHash": "23c48a283496607c53c9c2b11455fc19f55fd3125fe61710192a283ae8757fb8",
+  "library": "ml-random-forest",
+  "csvParser": "csv-parse",
+  "intendedModel": "random forest capsule authenticity and quality classifier",
+  "currentInsightMode": "trained capsule profile classifier; raw training rows stay local",
+  "rawTrainingDataShared": false,
+  "datasetCount": 7,
+  "profileCount": 8,
+  "categories": [
+    "wellness",
+    "sensor_activity",
+    "marketing",
+    "healthcare",
+    "finance_fraud",
+    "ecommerce",
+    "education"
+  ],
+  "trainingSamples": 178,
+  "testSamples": 46,
+  "metrics": {
+    "accuracy": 1,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "confusionMatrix": {
+      "truePositive": 23,
+      "trueNegative": 23,
+      "falsePositive": 0,
+      "falseNegative": 0
+    }
+  },
+  "featureImportance": [
+    {
+      "feature": "invalid_value_rate",
+      "importance": 0.5738
+    },
+    {
+      "feature": "schema_drift_score",
+      "importance": 0.2131
+    },
+    {
+      "feature": "outlier_rate",
+      "importance": 0.0779
+    },
+    {
+      "feature": "missing_rate",
+      "importance": 0.0635
+    },
+    {
+      "feature": "duplicate_rate",
+      "importance": 0.0297
+    },
+    {
+      "feature": "pii_like_column_ratio",
+      "importance": 0.0147
+    },
+    {
+      "feature": "row_count_log",
+      "importance": 0.0124
+    },
+    {
+      "feature": "timestamp_column_ratio",
+      "importance": 0.0063
+    },
+    {
+      "feature": "high_cardinality_ratio",
+      "importance": 0.0059
+    },
+    {
+      "feature": "column_count_log",
+      "importance": 0.0031
+    },
+    {
+      "feature": "categorical_ratio",
+      "importance": 0.0028
+    },
+    {
+      "feature": "numeric_ratio",
+      "importance": 0.0005
+    },
+    {
+      "feature": "target_entropy",
+      "importance": -0.0003
+    },
+    {
+      "feature": "id_like_column_ratio",
+      "importance": -0.0034
+    }
+  ],
+  "limitations": [
+    "Hackathon model uses public Kaggle baselines and generated corruption variants.",
+    "Score is a quality/authenticity signal, not a legal verification certificate.",
+    "Production retraining, drift monitoring, and external validation remain future work."
+  ]
+}

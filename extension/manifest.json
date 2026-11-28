@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "Constella Shopping Interest Connector",
+  "version": "0.1.0",
+  "description": "Collects consented shopping-interest events locally and transfers them to Constella on demand.",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": [
+    "http://127.0.0.1:4173/*",
+    "http://localhost:4173/*",
+    "http://127.0.0.1:5173/*",
+    "http://localhost:5173/*",
+    "http://127.0.0.1:8787/*",
+    "http://localhost:8787/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "Constella Connector",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:4173/demo-shop/*",
+        "http://localhost:4173/demo-shop/*",
+        "http://127.0.0.1:5173/demo-shop/*",
+        "http://localhost:5173/demo-shop/*"
+      ],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://127.0.0.1:4173/*",
+        "http://localhost:4173/*",
+        "http://127.0.0.1:5173/*",
+        "http://localhost:5173/*"
+      ],
+      "js": ["app-bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

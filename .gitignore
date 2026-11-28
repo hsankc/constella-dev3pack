@@ -15,3 +15,7 @@ id.json
 logs/
 *.log
 .npm-cache/
+
+*-keypair.json
+*.tsbuildinfo
+.local/

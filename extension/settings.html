@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Constella Connector Settings</title>
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header class="settings-hero">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <p class="eyebrow">CONSTELLA CHROME CONNECTOR</p>
+            <h1>Connector control panel</h1>
+            <span>Consent, allowed sites, local queue and transfer controls.</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="secondary" id="refreshState" type="button">Refresh</button>
+          <button class="primary" id="openShop" type="button">Open controlled site</button>
+        </div>
+      </header>
+
+      <section class="status-grid">
+        <article class="consent-card">
+          <div>
+            <p class="eyebrow">COLLECTION</p>
+            <h2 id="captureStatus">Off</h2>
+            <span>Starts disabled. Turn on only when you want to capture demo-shop metadata.</span>
+          </div>
+          <label class="switch">
+            <input id="captureToggle" type="checkbox" />
+            <span></span>
+          </label>
+        </article>
+        <article>
+          <p class="eyebrow">LOCAL QUEUE</p>
+          <strong id="eventCount">0</strong>
+          <span>Events stay in chrome.storage.local until transfer.</span>
+        </article>
+        <article>
+          <p class="eyebrow">API TARGET</p>
+          <strong id="apiTarget">127.0.0.1:8787</strong>
+          <span>Import endpoint creates a short-lived one-time code.</span>
+        </article>
+      </section>
+
+      <section class="layout-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ALLOWLIST</p>
+              <h2>Allowed capture sites</h2>
+            </div>
+            <span class="pill">demo only</span>
+          </div>
+          <div class="allowed-list" id="allowedSites"></div>
+          <p class="note">The content script ignores pages outside this controlled list.</p>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">DATA BOUNDARY</p>
+              <h2>Captured fields</h2>
+            </div>
+            <span class="pill safe">privacy safe</span>
+          </div>
+          <div class="field-grid" id="fieldList"></div>
+          <h3>Never collected</h3>
+          <div class="blocked-grid" id="excludedList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SUMMARY</p>
+              <h2>Category distribution</h2>
+            </div>
+            <button class="link-button" id="clearEvents" type="button">Clear local data</button>
+          </div>
+          <div class="empty" id="categoryEmpty">No local events yet.</div>
+          <div class="category-list" id="categoryList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">RECENT</p>
+              <h2>Recent signals</h2>
+            </div>
+            <span class="pill" id="queueLimit">limit 500</span>
+          </div>
+          <div class="empty" id="recentEmpty">Product views appear here before transfer.</div>
+          <div class="recent-list" id="recentList"></div>
+        </article>
+      </section>
+
+      <section class="transfer-bar">
+        <div>
+          <p class="eyebrow">TRANSFER</p>
+          <h2>Send local queue to Constella</h2>
+          <span>After a successful import, local events are deleted from the extension.</span>
+        </div>
+        <button class="primary large" id="exportEvents" type="button">Transfer to Constella</button>
+      </section>
+
+      <p class="feedback" id="feedback" role="status"></p>
+    </main>
+    <script src="settings.js"></script>
+  </body>
+</html>

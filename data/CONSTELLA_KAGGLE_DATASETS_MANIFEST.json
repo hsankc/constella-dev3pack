@@ -1,0 +1,157 @@
+{
+  "phase": "phase-13-stretch-model-training",
+  "purpose": "Random forest data authenticity and quality scoring for Constella Data Capsules.",
+  "downloadedAt": "2026-06-01",
+  "source": "Kaggle public dataset download API",
+  "rawZipRoot": "data/raw/kaggle",
+  "extractedRoot": "data/raw/kaggle_extracted",
+  "datasets": [
+    {
+      "id": "sleep_lifestyle",
+      "category": "wellness",
+      "kaggleSlug": "minahilfatima12328/lifestyle-and-sleep-patterns",
+      "kaggleUrl": "https://www.kaggle.com/datasets/minahilfatima12328/lifestyle-and-sleep-patterns",
+      "zipPath": "data/raw/kaggle/lifestyle-and-sleep-patterns.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/lifestyle-and-sleep-patterns/Sleep_health_and_lifestyle_dataset.csv",
+          "rows": 374,
+          "columns": 13,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "Sleep Disorder",
+      "constellaUse": "Wellness capsule demo, health-like quasi-PII masking, small clean baseline."
+    },
+    {
+      "id": "human_activity_recognition",
+      "category": "sensor_activity",
+      "kaggleSlug": "uciml/human-activity-recognition-with-smartphones",
+      "kaggleUrl": "https://www.kaggle.com/datasets/uciml/human-activity-recognition-with-smartphones",
+      "zipPath": "data/raw/kaggle/human-activity-recognition-with-smartphones.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/human-activity-recognition-with-smartphones/train.csv",
+          "rows": 7352,
+          "columns": 771,
+          "format": "csv"
+        },
+        {
+          "path": "data/raw/kaggle_extracted/human-activity-recognition-with-smartphones/test.csv",
+          "rows": 2947,
+          "columns": 771,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "Activity",
+      "constellaUse": "High-dimensional sensor capsule, schema/profile robustness, activity insight demo."
+    },
+    {
+      "id": "customer_personality",
+      "category": "marketing",
+      "kaggleSlug": "imakash3011/customer-personality-analysis",
+      "kaggleUrl": "https://www.kaggle.com/datasets/imakash3011/customer-personality-analysis",
+      "zipPath": "data/raw/kaggle/customer-personality-analysis.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/customer-personality-analysis/marketing_campaign.csv",
+          "rows": 2240,
+          "columns": 29,
+          "format": "tsv"
+        }
+      ],
+      "targetCandidate": "Response",
+      "constellaUse": "Buyer segmentation capsule, demographic privacy review, marketing insight licensing."
+    },
+    {
+      "id": "healthcare_no_shows",
+      "category": "healthcare",
+      "kaggleSlug": "iamtanmayshukla/healthcare-no-shows-appointments-dataset",
+      "kaggleUrl": "https://www.kaggle.com/datasets/iamtanmayshukla/healthcare-no-shows-appointments-dataset",
+      "zipPath": "data/raw/kaggle/healthcare-no-shows-appointments-dataset.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/healthcare-no-shows-appointments-dataset/healthcare_noshows_appt.csv",
+          "rows": 106987,
+          "columns": 15,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "Showed_up",
+      "constellaUse": "Healthcare operations capsule, sensitive-field masking, real-world no-show pattern insight."
+    },
+    {
+      "id": "credit_card_fraud_10k",
+      "category": "finance_fraud",
+      "kaggleSlug": "miadul/credit-card-fraud-detection-dataset",
+      "kaggleUrl": "https://www.kaggle.com/datasets/miadul/credit-card-fraud-detection-dataset",
+      "zipPath": "data/raw/kaggle/credit-card-fraud-detection-10k.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/credit-card-fraud-detection-10k/credit_card_fraud_10k.csv",
+          "rows": 10000,
+          "columns": 10,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "is_fraud",
+      "constellaUse": "Finance risk capsule, binary target sanity checks, fraud/anomaly insight demo."
+    },
+    {
+      "id": "ecommerce_retail",
+      "category": "ecommerce",
+      "kaggleSlug": "carrie1/ecommerce-data",
+      "kaggleUrl": "https://www.kaggle.com/datasets/carrie1/ecommerce-data",
+      "zipPath": "data/raw/kaggle/ecommerce-data.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/ecommerce-data/data.csv",
+          "rows": 541909,
+          "columns": 8,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "derived revenue and repeat-buyer segments",
+      "constellaUse": "Large transaction capsule, scale/performance profiling, marketplace buyer value story."
+    },
+    {
+      "id": "student_performance",
+      "category": "education",
+      "kaggleSlug": "spscientist/students-performance-in-exams",
+      "kaggleUrl": "https://www.kaggle.com/datasets/spscientist/students-performance-in-exams",
+      "zipPath": "data/raw/kaggle/students-performance-in-exams.zip",
+      "files": [
+        {
+          "path": "data/raw/kaggle_extracted/students-performance-in-exams/StudentsPerformance.csv",
+          "rows": 1000,
+          "columns": 8,
+          "format": "csv"
+        }
+      ],
+      "targetCandidate": "score bands",
+      "constellaUse": "Education capsule, protected-attribute privacy review, small tabular benchmark."
+    }
+  ],
+  "modelingPlan": {
+    "primaryModel": "Random forest capsule authenticity and quality classifier",
+    "positiveClass": "trusted profile generated from unmodified public Kaggle datasets",
+    "negativeClass": "programmatically corrupted variants with missingness, duplicates, impossible values, shuffled labels, schema drift, and suspicious PII leakage",
+    "features": [
+      "row_count",
+      "column_count",
+      "numeric_ratio",
+      "categorical_ratio",
+      "missing_rate",
+      "duplicate_rate",
+      "outlier_rate",
+      "high_cardinality_ratio",
+      "pii_like_column_count",
+      "id_like_column_count",
+      "timestamp_column_count",
+      "target_entropy",
+      "schema_drift_score",
+      "invalid_value_rate"
+    ],
+    "output": "quality/authenticity score attached to capsule review and Data Rights Dossier"
+  }
+}

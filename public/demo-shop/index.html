@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Northstar Market | Constella Demo Shop</title>
+    <link rel="stylesheet" href="shop.css" />
+  </head>
+  <body>
+    <div class="top-strip">
+      <span>Controlled storefront demo</span>
+      <span>No checkout</span>
+      <span>Signals stay local until transfer</span>
+    </div>
+
+    <header class="site-header">
+      <a class="wordmark" href="/demo-shop/" aria-label="Northstar Market home">
+        <span>N</span>
+        <strong>NORTHSTAR MARKET</strong>
+      </a>
+
+      <label class="search-box" aria-label="Search the demo catalog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m21 21-4.2-4.2m1.3-5.1a6.4 6.4 0 1 1-12.8 0 6.4 6.4 0 0 1 12.8 0Z" /></svg>
+        <input type="search" placeholder="Search lamps, audio, wellness..." />
+      </label>
+
+      <nav>
+        <a href="#collection">Shop</a>
+        <a href="#privacy">Privacy</a>
+        <a href="/">Constella</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="status-pill"><i></i> Local only</span>
+        <button class="icon-button" type="button" aria-label="Demo account">HS</button>
+        <button class="cart-button" type="button"><span id="cartCount">0</span> Cart</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy-block">
+          <p class="eyebrow">CONSENTED RETAIL SIGNALS / DEMO</p>
+          <h1>Shop like a real customer. Share only safe signals.</h1>
+          <p class="hero-copy">
+            Browse a controlled marketplace built for the Constella connector. Product views become anonymous shopping-interest signals only after you enable the extension.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#collection">Start browsing</a>
+            <a class="secondary-link" href="#privacy">See data boundary</a>
+          </div>
+          <div class="hero-metrics" aria-label="Store demo metrics">
+            <span><strong>9</strong> demo products</span>
+            <span><strong>6</strong> allowed fields</span>
+            <span><strong>0</strong> personal fields</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Connector-safe catalog summary">
+          <div class="hero-card-top">
+            <span class="live-dot"></span>
+            <p>Connector-safe catalog</p>
+          </div>
+          <div class="receipt-card">
+            <span>Today&apos;s edit</span>
+            <strong>Workspace reset</strong>
+            <small>Curated picks from desks, audio, wellness and outdoor.</small>
+          </div>
+          <div class="privacy-card">
+            <strong>Never collected</strong>
+            <span>Passwords</span>
+            <span>Cookies</span>
+            <span>Full URLs</span>
+            <span>Form contents</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="catalog-shell" id="collection">
+        <div class="section-title">
+          <div>
+            <p class="eyebrow">LIVE CATALOG</p>
+            <h2>Curated products, realistic browsing flow.</h2>
+          </div>
+          <p>
+            Click &quot;View product&quot; on any item. The extension reads only explicit anonymous metadata from each card and stores it locally.
+          </p>
+        </div>
+
+        <div class="shop-toolbar">
+          <div class="filters" aria-label="Catalog filters">
+            <button class="active" type="button" data-filter="all">All</button>
+            <button type="button" data-filter="workspace">Workspace</button>
+            <button type="button" data-filter="wellness">Wellness</button>
+            <button type="button" data-filter="audio">Audio</button>
+            <button type="button" data-filter="outdoor">Outdoor</button>
+            <button type="button" data-filter="home">Home</button>
+          </div>
+          <div class="sort-chip">Sort: Featured</div>
+        </div>
+
+        <div class="store-layout">
+          <aside class="store-panel">
+            <div class="panel-card">
+              <p class="panel-label">Session</p>
+              <strong id="sessionCount">0 signals</strong>
+              <span>Local queue preview</span>
+            </div>
+            <div class="panel-card">
+              <p class="panel-label">Allowed fields</p>
+              <ul>
+                <li>Category</li>
+                <li>Action type</li>
+                <li>Anonymous label</li>
+                <li>Price band</li>
+              </ul>
+            </div>
+            <div class="panel-card checkout-preview">
+              <p class="panel-label">Demo cart</p>
+              <strong id="cartTotal">$0</strong>
+              <span id="cartSummary">No items viewed yet.</span>
+            </div>
+          </aside>
+
+          <div class="product-grid">
+            <article class="product-card featured" data-constella-product data-category="workspace" data-product-label="product-w01" data-price-band="band-100-249" data-display-name="Orbit task lamp" data-price="189">
+              <div class="product-visual lamp"><span></span></div>
+              <div class="product-meta"><span>Workspace</span><span>4.8 / 5</span></div>
+              <h3>Orbit task lamp</h3>
+              <p>Directional light with a low-profile aluminum stem and warm desk focus.</p>
+              <div class="product-row"><strong>$189</strong><small>In stock</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="wellness" data-product-label="product-h02" data-price-band="band-50-99" data-display-name="Ripple glass carafe" data-price="74">
+              <div class="product-visual carafe"><span></span></div>
+              <div class="product-meta"><span>Wellness</span><span>4.6 / 5</span></div>
+              <h3>Ripple glass carafe</h3>
+              <p>Hand-finished glass for slow mornings, bedside water and table rituals.</p>
+              <div class="product-row"><strong>$74</strong><small>Ships today</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card dark" data-constella-product data-category="audio" data-product-label="product-a03" data-price-band="band-250-499" data-display-name="Arc field speaker" data-price="320">
+              <div class="product-visual speaker"><span></span></div>
+              <div class="product-meta"><span>Audio</span><span>4.9 / 5</span></div>
+              <h3>Arc field speaker</h3>
+              <p>Compact room audio with a tactile volume dial and woven front grille.</p>
+              <div class="product-row"><strong>$320</strong><small>Low stock</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card wide" data-constella-product data-category="outdoor" data-product-label="product-o04" data-price-band="band-100-249" data-display-name="Fold trail chair" data-price="148">
+              <div class="product-visual chair"><span></span></div>
+              <div class="product-meta"><span>Outdoor</span><span>4.7 / 5</span></div>
+              <h3>Fold trail chair</h3>
+              <p>Portable canvas seating designed for slow afternoons outside.</p>
+              <div class="product-row"><strong>$148</strong><small>2 colors</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="workspace" data-product-label="product-w05" data-price-band="band-25-49" data-display-name="Line memo block" data-price="36">
+              <div class="product-visual memo"><span></span></div>
+              <div class="product-meta"><span>Workspace</span><span>4.5 / 5</span></div>
+              <h3>Line memo block</h3>
+              <p>Heavyweight index paper with a crisp desktop holder.</p>
+              <div class="product-row"><strong>$36</strong><small>Bestseller</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="home" data-product-label="product-h06" data-price-band="band-100-249" data-display-name="Harbor wool throw" data-price="124">
+              <div class="product-visual throw"><span></span></div>
+              <div class="product-meta"><span>Home</span><span>4.8 / 5</span></div>
+              <h3>Harbor wool throw</h3>
+              <p>Soft woven blanket with a dense edge stitch and quiet color blocking.</p>
+              <div class="product-row"><strong>$124</strong><small>New arrival</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="wellness" data-product-label="product-h07" data-price-band="band-25-49" data-display-name="Cedar sleep mist" data-price="42">
+              <div class="product-visual mist"><span></span></div>
+              <div class="product-meta"><span>Wellness</span><span>4.4 / 5</span></div>
+              <h3>Cedar sleep mist</h3>
+              <p>A room spray with cedar, mineral air and a soft herbal finish.</p>
+              <div class="product-row"><strong>$42</strong><small>Refillable</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="audio" data-product-label="product-a08" data-price-band="band-100-249" data-display-name="Pocket noise tuner" data-price="118">
+              <div class="product-visual tuner"><span></span></div>
+              <div class="product-meta"><span>Audio</span><span>4.3 / 5</span></div>
+              <h3>Pocket noise tuner</h3>
+              <p>Portable ambient sound machine for focus, travel and sleep.</p>
+              <div class="product-row"><strong>$118</strong><small>USB-C</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+
+            <article class="product-card" data-constella-product data-category="outdoor" data-product-label="product-o09" data-price-band="band-50-99" data-display-name="Trail enamel cup set" data-price="58">
+              <div class="product-visual cup"><span></span></div>
+              <div class="product-meta"><span>Outdoor</span><span>4.6 / 5</span></div>
+              <h3>Trail enamel cup set</h3>
+              <p>Two stackable cups with a speckled finish and wrapped handles.</p>
+              <div class="product-row"><strong>$58</strong><small>Set of 2</small></div>
+              <button data-constella-capture type="button">View product <span>+</span></button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="privacy" id="privacy">
+        <div>
+          <p class="eyebrow">VISIBLE DATA CONTRACT</p>
+          <h2>The connector can see the shop signal, not the shopper&apos;s private life.</h2>
+        </div>
+        <div class="signal-grid">
+          <span>Captured time</span>
+          <span>Source domain</span>
+          <span>Category</span>
+          <span>Action</span>
+          <span>Anonymous product label</span>
+          <span>Price band</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="view-indicator" id="viewIndicator">
+      <small>RECENT SIGNAL</small>
+      <strong>Choose a product</strong>
+      <span>Waiting for your selection.</span>
+    </div>
+
+    <script src="shop.js"></script>
+  </body>
+</html>

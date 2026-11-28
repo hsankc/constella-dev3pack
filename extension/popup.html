@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Constella Connector</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand-mark">C</div>
+        <div>
+          <p class="eyebrow">CONSTELLA CONNECTOR</p>
+          <h1>Shopping interest</h1>
+        </div>
+      </header>
+
+      <section class="consent-card">
+        <div>
+          <strong>Local collection</strong>
+          <p>Only consented demo-shop product views. No passwords, cookies, forms, or full URLs.</p>
+        </div>
+        <label class="switch">
+          <input id="captureToggle" type="checkbox" />
+          <span></span>
+        </label>
+      </section>
+
+      <section class="summary">
+        <div>
+          <small>LOCAL EVENTS</small>
+          <strong id="eventCount">0</strong>
+        </div>
+        <div>
+          <small>STATUS</small>
+          <strong id="captureStatus">OFF</strong>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-heading">
+          <h2>Categories</h2>
+          <button class="link-button" id="clearEvents" type="button">Clear local data</button>
+        </div>
+        <div class="empty" id="categoryEmpty">No local events yet.</div>
+        <div class="category-list" id="categoryList"></div>
+      </section>
+
+      <section>
+        <h2>Recent signals</h2>
+        <div class="empty" id="recentEmpty">Product views appear here before transfer.</div>
+        <div class="recent-list" id="recentList"></div>
+      </section>
+
+      <p class="feedback" id="feedback" role="status"></p>
+      <button class="primary" id="exportEvents" type="button">Transfer to Constella</button>
+      <button class="secondary" id="openSettings" type="button">Open connector settings</button>
+      <button class="secondary" id="openShop" type="button">Open demo shop</button>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

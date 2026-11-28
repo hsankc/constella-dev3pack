@@ -1,0 +1,308 @@
+{
+  "reportVersion": "constella-authenticity-validation-v1",
+  "modelVersion": "constella-rf-authenticity-v1",
+  "generatedAt": "2026-06-01T10:45:37.158Z",
+  "profileCount": 8,
+  "validationSamples": 232,
+  "categories": [
+    "wellness",
+    "sensor_activity",
+    "marketing",
+    "healthcare",
+    "finance_fraud",
+    "ecommerce",
+    "education"
+  ],
+  "crossValidation": {
+    "folds": [
+      {
+        "fold": 1,
+        "metrics": {
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "confusionMatrix": {
+            "truePositive": 15,
+            "trueNegative": 32,
+            "falsePositive": 0,
+            "falseNegative": 0
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "metrics": {
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "confusionMatrix": {
+            "truePositive": 18,
+            "trueNegative": 29,
+            "falsePositive": 0,
+            "falseNegative": 0
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "metrics": {
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "confusionMatrix": {
+            "truePositive": 9,
+            "trueNegative": 37,
+            "falsePositive": 0,
+            "falseNegative": 0
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "metrics": {
+          "accuracy": 1,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "confusionMatrix": {
+            "truePositive": 9,
+            "trueNegative": 37,
+            "falsePositive": 0,
+            "falseNegative": 0
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "metrics": {
+          "accuracy": 0.9783,
+          "precision": 1,
+          "recall": 0.9231,
+          "f1": 0.96,
+          "confusionMatrix": {
+            "truePositive": 12,
+            "trueNegative": 33,
+            "falsePositive": 0,
+            "falseNegative": 1
+          }
+        }
+      }
+    ],
+    "average": {
+      "accuracy": 0.9957,
+      "precision": 1,
+      "recall": 0.9846,
+      "f1": 0.992
+    }
+  },
+  "categoryHoldout": [
+    {
+      "category": "wellness",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "sensor_activity",
+      "trainSamples": 174,
+      "testSamples": 58,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 16,
+          "trueNegative": 42,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "marketing",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "healthcare",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "finance_fraud",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "ecommerce",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "category": "education",
+      "trainSamples": 203,
+      "testSamples": 29,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 8,
+          "trueNegative": 21,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    }
+  ],
+  "corruptionRobustness": [
+    {
+      "severity": "trusted",
+      "samples": 15,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "confusionMatrix": {
+          "truePositive": 15,
+          "trueNegative": 0,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "severity": "mild",
+      "samples": 17,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "confusionMatrix": {
+          "truePositive": 0,
+          "trueNegative": 17,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "severity": "moderate",
+      "samples": 5,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "confusionMatrix": {
+          "truePositive": 0,
+          "trueNegative": 5,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    },
+    {
+      "severity": "adversarial",
+      "samples": 10,
+      "metrics": {
+        "accuracy": 1,
+        "precision": 0,
+        "recall": 0,
+        "f1": 0,
+        "confusionMatrix": {
+          "truePositive": 0,
+          "trueNegative": 10,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      }
+    }
+  ],
+  "leakageReview": {
+    "removedFeatures": [
+      "schemaDriftScore",
+      "invalidValueRate"
+    ],
+    "fullFeatureAccuracy": 0.9957,
+    "ablatedAccuracy": 0.9957,
+    "accuracyDrop": 0,
+    "warning": "No dominant dependency was detected in this ablation, but external validation is still required."
+  },
+  "reproducibility": {
+    "deterministic": true,
+    "firstHash": "4bf4bf41df4d6e0c105896759ebb3c469a0d1520aefadd3da8900a935b53825d",
+    "secondHash": "4bf4bf41df4d6e0c105896759ebb3c469a0d1520aefadd3da8900a935b53825d"
+  },
+  "limitations": [
+    "Validation is local and uses public baseline profiles plus generated perturbations.",
+    "A separate externally labeled real-world benchmark is still required before production use.",
+    "Authenticity score is a quality signal, not proof that every uploaded row is truthful."
+  ]
+}

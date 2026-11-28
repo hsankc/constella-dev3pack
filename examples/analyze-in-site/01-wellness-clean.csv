@@ -1,0 +1,21 @@
+person_id,gender,age,occupation,sleep_duration,quality_of_sleep,physical_activity_level,stress_level,daily_steps,sleep_disorder
+P001,Female,28,Engineer,7.1,8,62,4,7600,None
+P002,Male,34,Teacher,6.7,7,55,5,6900,None
+P003,Female,41,Nurse,6.3,6,48,6,6100,Insomnia
+P004,Male,31,Designer,7.5,8,70,3,8400,None
+P005,Female,37,Doctor,6.9,7,58,5,7200,None
+P006,Male,45,Manager,6.1,6,42,7,5700,Insomnia
+P007,Female,26,Analyst,7.8,9,76,3,9100,None
+P008,Male,39,Engineer,7.0,7,64,4,7800,None
+P009,Female,33,Teacher,7.3,8,68,4,8200,None
+P010,Male,50,Sales,5.9,5,36,8,4900,Sleep Apnea
+P011,Female,29,Developer,7.6,8,72,3,8700,None
+P012,Male,43,Lawyer,6.5,6,51,6,6400,Insomnia
+P013,Female,36,Architect,7.2,8,66,4,8000,None
+P014,Male,27,Consultant,7.9,9,79,2,9400,None
+P015,Female,47,Manager,6.4,6,46,6,5900,Insomnia
+P016,Male,32,Developer,7.4,8,73,3,8800,None
+P017,Female,40,Accountant,6.8,7,57,5,7000,None
+P018,Male,35,Engineer,7.0,7,63,4,7700,None
+P019,Female,30,Researcher,7.7,9,75,3,9000,None
+P020,Male,52,Doctor,6.0,6,44,7,5500,Sleep Apnea
