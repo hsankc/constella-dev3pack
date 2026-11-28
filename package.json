@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "api": "node --experimental-transform-types --env-file-if-exists=.env server/index.cjs",
-    "contract:build": "anchor build",
+    "contract:build": "anchor build --ignore-keys",
     "contract:test": "cargo test",
     "dev": "vite --host 127.0.0.1 --configLoader native",
     "build": "tsc -b && vite build --configLoader native",
-    "preview": "vite preview",
+    "preview": "vite preview --configLoader native",
     "serve": "node scripts/serve-dist.cjs",
     "smoke:api": "node scripts/smoke-api.cjs",
     "test:extension": "node scripts/test-extension-imports.cjs",

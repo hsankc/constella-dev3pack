@@ -45,7 +45,7 @@ function buildContributorShares(capsule, split) {
     const score = Number(Math.min(99, base * cohort.multiplier).toFixed(2));
     return {
       contributorId: shortHash("contrib", { capsuleId: capsule.id, index, label: cohort.label }, 10),
-      label: cohort.label,
+      label: "DEMO · "+cohort.label,
       contributorCount: cohortCount,
       contributionScore: score,
       scoreInputs: {

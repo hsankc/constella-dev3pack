@@ -35,7 +35,7 @@ async function main() {
   assert(config.status === 200, "config should return 200");
   assert(config.body.solana.network === "devnet", "config should expose Solana devnet");
   assert(config.body.solana.paymentAsset.code === "SOL", "payment asset must stay native SOL");
-  assert(config.body.x402.currentMode === "phase-14-wallet-devnet-native-sol-gate", "x402 mode should require Phantom devnet native SOL");
+  assert(config.body.x402.currentMode === "devnet-native-sol", "x402 mode should require Phantom devnet native SOL");
   assert(config.body.x402.demoProofs === "disabled-for-web-app", "web app must not accept labeled demo payment proofs");
   assert(config.body.agentPolicy.rawDataAccess === false, "agent policy must deny raw data access");
   assert(config.body.agentPolicy.paymentAsset === "SOL", "agent policy must use SOL");

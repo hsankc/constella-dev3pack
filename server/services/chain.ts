@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {address, createClient, createKeyPairSignerFromBytes, createSolanaRpc, getBase58Encoder, signature, type Instruction} from "@solana/kit";
 import {solanaRpc} from "@solana/kit-plugin-rpc";
-import {CONSTELLA_PROGRAM_ADDRESS, fetchMaybeCapsule, fetchMaybeAccessGrant, findAccessPda, getGrantAccessInstructionAsync, getAnchorCapsuleInstructionAsync, getRegisterCapsuleInstructionDataEncoder} from "../../client/gen/src/generated/index.ts";
+import {CONSTELLA_PROGRAM_ADDRESS, fetchMaybeCapsule, fetchMaybeConfig,findConfigPda, fetchMaybeAccessGrant, findAccessPda, getGrantAccessInstructionAsync, getAnchorCapsuleInstructionAsync, getRegisterCapsuleInstructionDataEncoder} from "../../client/gen/src/generated/index.ts";
 import {terms} from "../../client/registry.ts";
 import config from "../config.cjs";
 export const rpc = createSolanaRpc(config.solana.rpcUrl);
@@ -29,6 +29,16 @@ export async function operatorAnchor(c: Capsule) {
   const client = await signerClient(process.env.OPERATOR_KEYPAIR_PATH || "keys/operator.json");
   const ix = await getAnchorCapsuleInstructionAsync({...await terms(c),owner:address(c.owner),operator:client.identity});
   return (await client.sendTransaction([ix])).context.signature;
+}
+export async function checkSale(c:Capsule,buyerKey:string) {
+  const client = await signerClient(process.env.OPERATOR_KEYPAIR_PATH || "keys/operator.json");
+  const opts = {commitment:"confirmed"} as const;
+  const {capsule,listing} = await terms(c);
+  const [configPda] = await findConfigPda();
+  const [access] = await findAccessPda({capsule,buyer:address(buyerKey)});
+  const [conf,record,existing] = await Promise.all([fetchMaybeConfig(rpc,configPda,opts),fetchMaybeCapsule(rpc,capsule,opts),fetchMaybeAccessGrant(rpc,access,opts)]);
+  if (!conf.exists || conf.programAddress!==CONSTELLA_PROGRAM_ADDRESS || conf.data.operator!==client.identity.address) throw new Error("Registry operator unavailable");
+  if (!record.exists || record.programAddress!==CONSTELLA_PROGRAM_ADDRESS || !record.data.active || record.data.listing.price!==listing.price || existing.exists) throw new Error("Capsule is unavailable for this purchase");
 }
 export async function grant(c:Capsule, buyerKey:string, sig:string, paid:bigint) {
   const client = await signerClient(process.env.OPERATOR_KEYPAIR_PATH || "keys/operator.json");

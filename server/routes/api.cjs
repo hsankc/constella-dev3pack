@@ -61,7 +61,7 @@ async function handleApiRequest(req, res, url) {
         reportGate: "GET /api/insights/:capsuleId/report",
         intentEndpoint: "POST /api/payments/x402/intent",
         verifyEndpoint: "POST /api/payments/x402/verify",
-        currentMode: "phase-14-wallet-devnet-native-sol-gate",
+        currentMode: "devnet-native-sol",
         demoProofs: "disabled-for-web-app",
       },
       agentPolicy,
@@ -201,7 +201,7 @@ async function handleApiRequest(req, res, url) {
 
   if (method === "POST" && url.pathname === "/api/payments/x402/intent") {
     const body = await readJsonBody(req);
-    const result = createX402PaymentIntent(body);
+    const result = await createX402PaymentIntent(body);
     if (result.kind === "bad-request") {
       badRequest(res, result.message);
       return true;

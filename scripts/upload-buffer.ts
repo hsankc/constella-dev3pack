@@ -1,4 +1,4 @@
-// Throttled program upload for rate-limited public RPCs (lead-owned).
+// Throttled program upload for rate-limited public RPCs.
 // The Solana CLI sends buffer writes either over QUIC (blocked on some
 // networks) or all at once over RPC (HTTP 429 on the public devnet RPC).
 // This sends Loader-v3 `Write` instructions one by one at a steady pace,
@@ -6,7 +6,7 @@
 // After it reports COMPLETE, finish with:
 //   solana program deploy --buffer keys/deploy-buffer.json --program-id keys/constella-keypair.json --url devnet --use-rpc
 //
-// Usage: npx tsx scripts/upload-buffer.ts [--per-sec 4]
+// Invoked by npm run devnet:deploy after the balance and identity checks.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   AccountRole,
@@ -34,6 +34,7 @@ const CHUNK = 900;
 const PER_SEC = 3;
 const rpc = createSolanaRpc(process.env.SOLANA_RPC_URL ?? 'https://api.devnet.solana.com');
 
+if (await rpc.getGenesisHash().send() !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw new Error("Expected devnet");
 const payer = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(readFileSync(keypairPath(), 'utf8'))));
 const bufferFile = new URL('keys/deploy-buffer.json', ROOT);
 async function freshKeypairFile() {
@@ -43,7 +44,7 @@ async function freshKeypairFile() {
   writeFileSync(bufferFile, JSON.stringify([...pkcs8.slice(-32), ...raw]));
 }
 if (!existsSync(bufferFile)) await freshKeypairFile();
-let bufferKey = await createKeyPairSignerFromBytes(
+const bufferKey = await createKeyPairSignerFromBytes(
   new Uint8Array(JSON.parse(readFileSync(new URL('keys/deploy-buffer.json', ROOT), 'utf8'))),
 );
 const program = new Uint8Array(readFileSync(new URL('target/deploy/constella.so', ROOT)));
@@ -114,7 +115,7 @@ async function send(indexes: number[]) {
     // Each write is ~1 KB, well under the transaction size limit.
     const signed = await signTransactionMessageWithSigners(message as unknown as Parameters<typeof signTransactionMessageWithSigners>[0]);
     await retry(
-      () => rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: true }).send(),
+      () => rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: 'base64', skipPreflight: false }).send(),
       `chunk ${i}`,
     );
     if (n % 25 === 0) console.log(`sent ${n + 1}/${indexes.length}`);
@@ -126,7 +127,12 @@ console.log(`program ${program.length} bytes, ${chunks} chunks, buffer ${bufferK
 /** Creates and initialises the buffer account if it does not exist yet. */
 async function ensureBuffer() {
   const info = await retry(() => rpc.getAccountInfo(bufferKey.address, { encoding: 'base64' }).send(), 'buffer check');
-  if (info.value) return;
+  if (info.value) {
+    const bytes = Buffer.from(info.value.data[0],"base64");
+    const expected = Uint8Array.from(JSON.parse(readFileSync(keypairPath(),"utf8")).slice(32));
+    if (info.value.owner !== LOADER || bytes.readUInt32LE(0)!==1 || bytes[4]!==1 || !bytes.subarray(5,37).equals(expected) || bytes.length !== HEADER+program.length) throw new Error("Existing buffer has unexpected owner, authority or size");
+    return;
+  }
   const space = BigInt(HEADER + program.length);
   const rent = await retry(() => rpc.getMinimumBalanceForRentExemption(space).send(), 'rent');
   const initialize = {

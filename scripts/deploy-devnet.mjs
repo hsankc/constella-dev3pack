@@ -39,7 +39,7 @@ if(funding) {
   console.log("Operator funding",tx.context.signature);
 }
 if(!programInfo) {
-  await import("./upload-buffer.ts");
+  execFileSync(process.execPath,["scripts/upload-buffer.ts"],{stdio:"inherit"});
   const result=JSON.parse(execFileSync("solana",["program","deploy","--buffer","keys/deploy-buffer.json","--program-id","keys/constella-keypair.json","--keypair",wallet,"--url",process.env.SOLANA_RPC_URL || "devnet","--use-rpc","--max-len",String(so),"--output","json"],{encoding:"utf8"}));
   deploySignature=signature(result.signature);
   writeFileSync(checkpoint,deploySignature);

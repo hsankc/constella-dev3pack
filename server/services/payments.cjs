@@ -7,17 +7,19 @@ const pending = new Set();
 const memoProgram = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 const reject = message => ({kind:"bad-request",message});
 
-function createX402PaymentIntent({capsuleId,buyer, resumeId}) {
+async function createX402PaymentIntent({capsuleId,buyer, resumeId}) {
   const c = findCapsule(capsuleId);
   if (!c) return {kind:"missing"};
   if (!c.txHash || c.status==="draft") return reject("Register the capsule on devnet first.");
-  if (!isAddress(buyer) || !isAddress(solana.vaultReceiver) || buyer===solana.vaultReceiver || buyer===c.owner) return reject("Buyer and treasury must be distinct valid wallets.");
+  if (typeof buyer !== "string" || !isAddress(buyer) || !isAddress(solana.vaultReceiver) || buyer===solana.vaultReceiver || buyer===c.owner) return reject("Buyer and treasury must be distinct valid wallets.");
   const old = db.prepare("SELECT * FROM orders WHERE capsule=? AND buyer=?").get(c.id,buyer);
   if (old) {
     if (resumeId === old.id) return {kind:"ok",paymentIntent:JSON.parse(old.intent)};
     if (old.signature || JSON.parse(old.intent).expiresAt > new Date().toISOString()) return reject("An order already exists for this buyer.");
     db.prepare("DELETE FROM orders WHERE id=?").run(old.id);
   }
+  const chain = await import("./chain.ts");
+  await chain.checkSale(c,buyer);
   const id = randomBytes(32).toString("hex");
   const memo = "constella:"+randomUUID();
   const intent = {id,memo,capsuleId,buyer,amount:c.price.toFixed(9),asset:"SOL",assetType:"native",network:"devnet",receiver:solana.vaultReceiver,issuedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+15*60000).toISOString(),settlement:"system-transfer",x402Resource:`/api/insights/${c.id}/report`};

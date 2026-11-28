@@ -1,3 +1,4 @@
+import {walletClient} from "./solana";
 import type {
   AgentActionResponse,
   AgentEvent,
@@ -124,7 +125,6 @@ export async function createCapsuleDraft({
   const apiResult = await postJson<{ capsule: Capsule }>("/api/capsules", { analysis, wallet, sequence });
   if (!apiResult?.capsule) throw new Error("Capsule API is unavailable. The capsule was not created.");
   const draft = apiResult.capsule;
-  const {walletClient} = await import("./solana");
   const {terms} = await import("../client/registry");
   const {getRegisterCapsuleInstructionAsync} = await import("../client/gen/src/generated");
   const owner = walletClient.identity;

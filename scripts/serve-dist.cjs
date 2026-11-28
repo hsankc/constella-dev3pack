@@ -15,6 +15,7 @@ const contentTypes = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".mp4": "video/mp4",
   ".webp": "image/webp",
 };
 
@@ -28,11 +29,11 @@ function send(res, status, body, type = "text/plain; charset=utf-8") {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || "/", `http://${host}:${port}`);
-  const requested = decodeURIComponent(url.pathname);
+  const requested = decodeURIComponent(url.pathname).replace(/^\/constella-dev3pack(?:\/|$)/,"/");
   const relativePath = requested === "/" ? "index.html" : requested.endsWith("/") ? `${requested.slice(1)}index.html` : requested.slice(1);
   const filePath = path.resolve(root, relativePath);
 
-  if (!filePath.startsWith(root)) {
+  if (filePath !== root && !filePath.startsWith(root + path.sep)) {
     send(res, 403, "Forbidden");
     return;
   }

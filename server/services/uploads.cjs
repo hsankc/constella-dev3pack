@@ -1,3 +1,4 @@
+const reviews = new Map();
 const { addAuditEvent } = require("../data/store.cjs");
 const { createPrivacyReview } = require("./privacy.cjs");
 const { profileCsvUpload } = require("../ml/csv-profile.cjs");
@@ -32,6 +33,8 @@ function analyzeUpload(body, options = {}) {
     time: nowTime(),
   };
 
+  reviews.set(analysis.commitmentPreview,analysis);
+  if (reviews.size>500) reviews.delete(reviews.keys().next().value);
   addAuditEvent(audit);
 
   return {
@@ -52,4 +55,5 @@ function analyzeUpload(body, options = {}) {
 
 module.exports = {
   analyzeUpload,
+  findReview: commitment=>reviews.get(commitment),
 };

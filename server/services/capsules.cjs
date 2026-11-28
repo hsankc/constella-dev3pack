@@ -1,11 +1,11 @@
 const { demoWallet } = require("../data/seed.cjs");
-const { addAuditEvent, listCapsules, listMarketplaceCapsules, nextCapsuleSequence, upsertCapsule } = require("../data/store.cjs");
+const { addAuditEvent, listCapsules, listMarketplaceCapsules, upsertCapsule } = require("../data/store.cjs");
 const { createCapsulePrivacyState } = require("./privacy.cjs");
 const {randomUUID} = require("node:crypto");
 const {findCapsule,updateCapsule} = require("../data/store.cjs");
-const { fullHash, nowTime, shortHash } = require("../utils/hash.cjs");
+const { fullHash, nowTime } = require("../utils/hash.cjs");
 
-function makeCapsule({ analysis, wallet = demoWallet, sequence }) {
+function makeCapsule({ analysis, wallet = demoWallet }) {
   if (!analysis) {
     throw new Error("A completed privacy analysis is required before capsule creation.");
   }
@@ -14,7 +14,7 @@ function makeCapsule({ analysis, wallet = demoWallet, sequence }) {
     id,
     wallet,
     analysis,
-    phase: "phase-7-xray-privacy",
+    phase: "solana-devnet",
   };
   const privacy = createCapsulePrivacyState({
     analysis,
@@ -45,9 +45,8 @@ function makeCapsule({ analysis, wallet = demoWallet, sequence }) {
 
 function createCapsule(body) {
   const capsule = makeCapsule({
-    analysis: body.analysis,
+    analysis: require("./uploads.cjs").findReview(body.analysis?.commitmentPreview),
     wallet: body.wallet || demoWallet,
-    sequence: body.sequence,
   });
   if (!Number.isFinite(capsule.price) || capsule.price <= 0) throw new Error("Invalid capsule price");
   return upsertCapsule(capsule);
@@ -56,6 +55,10 @@ function createCapsule(body) {
 async function confirmCapsule(id,signature) {
   const capsule = findCapsule(id);
   if (!capsule) throw new Error("Draft not found");
+  if (capsule.txHash) {
+    if (capsule.txHash !== signature) throw new Error("Draft already registered");
+    return capsule;
+  }
   const chain = await import("./chain.ts");
   await chain.confirmRegistration(capsule,signature);
   return publish(capsule,signature);
