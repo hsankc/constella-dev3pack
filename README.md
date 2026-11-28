@@ -8,7 +8,7 @@ The first Constella prototype was built in June 2026 for a different blockchain.
 
 ## During Dev3pack (27–29 Nov 2026)
 
-The port adds an Anchor 1.2.2 registry, Rust LiteSVM tests, a generated Codama client, Wallet Standard signing and an HTTP 402 payment gate. The target program ID is `2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M`. **Devnet deployment is pending** because the build environment cannot read the funding wallet. The deployment script writes the manifest after confirming the program and Config PDA on devnet. [Target address in Solana Explorer](https://explorer.solana.com/address/2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M?cluster=devnet)
+The port adds an Anchor 1.2.2 registry, Rust LiteSVM tests, a generated Codama client, Wallet Standard signing and an HTTP 402 payment gate. The program is **deployed on Solana devnet** with program ID `2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M` and Config PDA `G9P275mfCLWpEkyZ24WLLwkYchov33WiqsYFVNEzCrvM`; the uploaded bytes were checked against the local build. [Deployment transaction](https://explorer.solana.com/tx/hQUApE2wYzm1dktfxEjhkinGAneD8kV3hLqVnHLHWG2sCnVUrBFRgyjsRbk4wMo4VvvU2wdPBVYfjiFW4eAy9dC?cluster=devnet) · [Program in Solana Explorer](https://explorer.solana.com/address/2KdfdPVXn4pjwe6odJuq7U17PjFHPsy5C2xbEhbrpA5M?cluster=devnet)
 
 ## Run locally
 
