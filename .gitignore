@@ -1,0 +1,17 @@
+node_modules/
+dist/
+target/
+.anchor/
+test-ledger/
+.surfpool/
+.env
+.env.*
+!.env.example
+keys/
+*.keypair.json
+id.json
+*.pem
+*.crx
+logs/
+*.log
+.npm-cache/
